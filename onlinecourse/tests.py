@@ -16,43 +16,47 @@ class QuestionModelTests(TestCase):
         )
         self.single_q = Question.objects.create(
             course=self.course,
-            content="Is Django a Python framework",
+            question_text="Is Django a Python framework",
             grade=100,
         )
         self.yes_choice = Choice.objects.create(
             question=self.single_q,
-            content="Yes",
+            choice_text="Yes",
             is_correct=True,
         )
         self.no_choice = Choice.objects.create(
             question=self.single_q,
-            content="No",
+            choice_text="No",
             is_correct=False,
         )
 
         self.multi_q = Question.objects.create(
             course=self.course,
-            content="What is Django View?",
+            question_text="What is Django View?",
             grade=50,
         )
         self.multi_c1 = Choice.objects.create(
             question=self.multi_q,
-            content="Class-based view",
+            choice_text="Class-based view",
             is_correct=True,
         )
         self.multi_c2 = Choice.objects.create(
             question=self.multi_q,
-            content="Function-based view",
+            choice_text="Function-based view",
             is_correct=True,
         )
         self.multi_wrong = Choice.objects.create(
             question=self.multi_q,
-            content="Database table",
+            choice_text="Database table",
             is_correct=False,
         )
 
     def test_single_correct_choice_scores_true(self):
         self.assertTrue(self.single_q.is_get_score([self.yes_choice.id]))
+
+    def test_model_string_values(self):
+        self.assertEqual(str(self.single_q), "Is Django a Python framework")
+        self.assertEqual(str(self.yes_choice), "Yes")
 
     def test_incorrect_choice_scores_false(self):
         self.assertFalse(self.single_q.is_get_score([self.no_choice.id]))
@@ -96,17 +100,17 @@ class ExamFlowTests(TestCase):
         )
         self.question = Question.objects.create(
             course=self.course,
-            content="Is Django a Python framework",
+            question_text="Is Django a Python framework",
             grade=100,
         )
         self.yes_choice = Choice.objects.create(
             question=self.question,
-            content="Yes",
+            choice_text="Yes",
             is_correct=True,
         )
         self.no_choice = Choice.objects.create(
             question=self.question,
-            content="No",
+            choice_text="No",
             is_correct=False,
         )
 
@@ -117,12 +121,12 @@ class ExamFlowTests(TestCase):
         )
         self.other_question = Question.objects.create(
             course=self.other_course,
-            content="Other question?",
+            question_text="Other question?",
             grade=100,
         )
         self.other_choice = Choice.objects.create(
             question=self.other_question,
-            content="Other Yes",
+            choice_text="Other Yes",
             is_correct=True,
         )
 
@@ -132,6 +136,10 @@ class ExamFlowTests(TestCase):
         self.other_enrollment = Enrollment.objects.create(
             user=self.other_learner, course=self.course, mode="honor"
         )
+
+    def test_submission_has_readable_string(self):
+        submission = Submission.objects.create(enrollment=self.enrollment)
+        self.assertEqual(str(submission), "learner1's submission for Learning Django")
 
     def test_course_detail_hides_exam_from_anonymous_user(self):
         response = self.client.get(
